@@ -1,0 +1,113 @@
+ script.css
+
+// --- 1. TAB SWITCHING LOGIC ---
+function showTab(tabId) {
+    // Hide all tab sections
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    // Remove highlight from all tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+    // Show the clicked tab and highlight its button
+    document.getElementById(tabId).classList.add('active');
+    event.target.classList.add('active');
+}
+
+// --- 2. JEE +4/-1 SCORER LOGIC ---
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+
+function addAnswer(points) {
+    score += points;
+    if (points === 4) {
+        correctCount++;
+    } else if (points === -1) {
+        wrongCount++;
+    }
+    updateScoreUI();
+}
+
+function resetScore() {
+    score = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    updateScoreUI();
+}
+
+function updateScoreUI() {
+    document.getElementById('total-score').innerText = score;
+    let totalAttempted = correctCount + wrongCount;
+    let accuracy = totalAttempted === 0 ? 0 : Math.round((correctCount / totalAttempted) * 100);
+    
+    document.getElementById('stats-text').innerText = 
+        `Correct: ${correctCount} | Wrong: ${wrongCount} | Accuracy: ${accuracy}%`;
+}
+
+// --- 3. COUNTDOWN TIMER LOGIC ---
+let timeLeft = 3600; // 60 minutes in seconds
+let timerInterval = null;
+
+function startTimer() {
+    if (timerInterval !== null) return; // Prevent multiple timers running at once
+    timerInterval = setInterval(() => {
+        if (timeLeft > 0) {
+            timeLeft--;
+            updateTimerUI();
+        } else {
+            pauseTimer();
+            alert("Time's up! Check your JEE score.");
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function resetTimer() {
+    pauseTimer();
+    timeLeft = 3600;
+    updateTimerUI();
+}
+
+function updateTimerUI() {
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+    // Add leading zero if less than 10 (e.g., 09:05)
+    let formattedSeconds = seconds < 10 ? '0' + seconds : seconds;
+    document.getElementById('timer-display').innerText = `${minutes}:${formattedSeconds}`;
+}
+
+// --- 4. FORMULA FLASHCARDS LOGIC ---
+const formulas = [
+    { subject: "Physics", title: "Escape Velocity", formula: "v = √(2GM / R)" },
+    { subject: "Chemistry", title: "Ideal Gas Law", formula: "PV = nRT" },
+    { subject: "Mathematics", title: "Quadratic Roots", formula: "x = [-b ± √(b² - 4ac)] / 2a" },
+    { subject: "Physics", title: "de Broglie Wavelength", formula: "λ = h / mv" }
+];
+
+let currentCard = 0;
+
+function loadCard() {
+    const card = formulas[currentCard];
+    document.getElementById('subject-tag').innerText = card.subject;
+    document.getElementById('card-title').innerText = card.title;
+    document.getElementById('card-formula').innerText = card.formula;
+    // Always hide the answer when switching to a new card
+    document.getElementById('card-formula').classList.add('hidden');
+}
+
+function flipCard() {
+    document.getElementById('card-formula').classList.toggle('hidden');
+}
+
+function nextCard() {
+    currentCard = (currentCard + 1) % formulas.length;
+    loadCard();
+}
+
+function prevCard() {
+    currentCard = (currentCard - 1 + formulas.length) % formulas.length;
+    loadCard();
+}
